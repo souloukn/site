@@ -71,15 +71,25 @@
 </div></section>
 
 <section class="missions" id="missions"><div class="cadre">
-  <h2>Missions récentes</h2>
-  <ul>
-    <li><p class="an">2026</p><div><h3>Zones de dénombrement du recensement</h3><p class="lieu">Cartographe pour l’INSEED, 3<sup>e</sup> Recensement général de la population et de l’habitat (RGPH3)</p></div>
-      <div><p>Chaque agent recenseur doit savoir exactement où commence et où finit sa zone. J’ai préparé et mis à jour ce découpage à partir des données géographiques et administratives disponibles.</p><p class="outils">QGIS, ArcGIS</p></div></li>
-    <li><p class="an">2025</p><div><h3>Migration forcée dans la province du Lac</h3><p class="lieu">Chef de projet, départements de Mamdi, Fouli et Kaya</p></div>
-      <div><p>J’ai coordonné les enquêtes de terrain sur les déplacements liés à la crise sécuritaire du bassin du lac Tchad, puis produit les cartes d’analyse.</p><p class="outils">KoboCollect, QGIS</p></div></li>
-    <li><p class="an">2025</p><div><h3>Accès à la terre et production agricole</h3><p class="lieu">Chef de projet, département de Mamdi</p></div>
-      <div><p>Questionnaire numérique, encadrement des enquêteurs, analyse des réponses : j’ai suivi l’enquête du premier formulaire au résultat final.</p><p class="outils">ODK Build, KoboToolbox, QField</p></div></li>
-  </ul>
+  <h2>Mes missions sur la carte</h2>
+  <p class="chapeau">Chaque colonne est un lieu de mission. Plus elle est haute, plus la mission a duré.</p>
+  <div class="terrain">
+    <figure class="relief" hidden>
+      <div class="cadre-carte"><div class="fond-carte"></div><button class="tout" type="button" hidden>Vue d’ensemble</button></div>
+      <figcaption>Durées comptées en mois. Dans la province du Lac : Bol pour le Mamdi, Baga Sola pour le Kaya, Liwa pour le Fouli.</figcaption>
+    </figure>
+    <ul>
+      <li data-m="onu"><p class="an">Depuis août 2026 <span class="duree"></span></p><h3><button type="button">Spécialiste SIG</button></h3><p class="lieu">ONU-Habitat Tchad</p></li>
+      <li data-m="zd"><p class="an">Janvier 2026 <span class="duree"></span></p><h3><button type="button">Zones de dénombrement du recensement</button></h3><p class="lieu">Cartographe pour l’INSEED, 3<sup>e</sup> Recensement général de la population et de l’habitat (RGPH3), N’Djamena</p>
+        <p>Chaque agent recenseur doit savoir exactement où commence et où finit sa zone. J’ai préparé et mis à jour ce découpage à partir des données géographiques et administratives disponibles.</p><p class="outils">QGIS, ArcGIS</p></li>
+      <li data-m="mongo"><p class="an">Depuis octobre 2025 <span class="duree"></span></p><h3><button type="button">Cours de géomatique</button></h3><p class="lieu">Enseignant missionnaire, Université Polytechnique de Mongo</p>
+        <p>SIG, télédétection, webmapping et entrepreneuriat, à la Faculté des Mines et de Géologie.</p></li>
+      <li data-m="migration"><p class="an">Octobre 2025 <span class="duree"></span></p><h3><button type="button">Migration forcée dans la province du Lac</button></h3><p class="lieu">Chef de projet, départements de Mamdi, Fouli et Kaya</p>
+        <p>J’ai coordonné les enquêtes de terrain sur les déplacements liés à la crise sécuritaire du bassin du lac Tchad, puis produit les cartes d’analyse.</p><p class="outils">KoboCollect, QGIS</p></li>
+      <li data-m="terre"><p class="an">Septembre 2025 <span class="duree"></span></p><h3><button type="button">Accès à la terre et production agricole</button></h3><p class="lieu">Chef de projet, département de Mamdi</p>
+        <p>Questionnaire numérique, encadrement des enquêteurs, analyse des réponses : j’ai suivi l’enquête du premier formulaire au résultat final.</p><p class="outils">ODK Build, KoboToolbox, QField</p></li>
+    </ul>
+  </div>
 </div></section>
 
 <section id="services"><div class="cadre deux">
@@ -151,5 +161,6 @@
   d.addEventListener('click',function(e){if(e.target===d)d.close()});
 })();
 </script>
+<script src="assets/js/missions.js" defer></script>
 </body>
 </html>

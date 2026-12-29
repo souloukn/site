@@ -69,11 +69,30 @@ dialog form{display:flex;justify-content:space-between;align-items:center;gap:1r
 dialog button{font:600 1rem Overpass,sans-serif;border:1px solid var(--trait);background:#fff;padding:.55rem 1rem .45rem;border-radius:4px;cursor:pointer}
 
 .missions{background:var(--lit)}
-.missions ul{margin-top:2.5rem}
-.missions li{display:grid;grid-template-columns:7rem minmax(0,1.1fr) minmax(0,1.4fr);gap:.6rem 2.5rem;padding-block:2rem;border-top:2px solid var(--encre)}
-.missions .an{font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
-.missions .lieu{margin-top:.5rem}
-.missions .outils{margin-top:.8rem;font-size:.98rem}
+.terrain{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 3.5rem;margin-top:2.5rem}
+.terrain ul{grid-column:1;grid-row:1}
+.relief{grid-column:2;grid-row:1;position:sticky;top:1.5rem;align-self:start}
+.relief[hidden]{display:none}
+.relief[hidden]+ul{grid-column:1/-1;max-width:46rem}
+.cadre-carte{position:relative;height:min(76vh,42rem);background:#dfe6ea;overflow:hidden}
+.cadre-carte .fond-carte{position:absolute;inset:0}
+.relief figcaption{margin-top:.7rem;font-size:.95rem;max-width:64ch}
+.relief .tout{position:absolute;left:.8rem;top:.8rem;font:600 1rem/1.2 Overpass,sans-serif;color:var(--encre);background:#fff;border:1px solid var(--trait);border-radius:4px;padding:.6rem .9rem .5rem;cursor:pointer}
+.relief .tout[hidden]{display:none}
+.lieu-carte{font:700 .95rem/1.2 Overpass,sans-serif;color:var(--encre);background:rgba(255,255,255,.88);padding:.2rem .45rem .1rem;border-radius:3px;pointer-events:none;white-space:nowrap}
+.relief:not(.zoome) .pres,.relief.zoome .loin{visibility:hidden}
+.relief .maplibregl-ctrl-attrib{font-family:Overpass,sans-serif}
+.missions li{padding-block:1.7rem 2.4rem;border-top:2px solid rgba(21,40,60,.28)}
+.missions li.vue{border-top-color:var(--encre)}
+.missions .an{font-weight:700;font-variant-numeric:tabular-nums}
+.missions .duree{font-weight:400;margin-left:.6rem}
+.missions h3{margin-top:.35rem}
+.missions h3 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:rgba(21,40,60,.4)}
+.missions h3 button:hover,.missions li.vue h3 button{text-decoration-color:var(--encre);text-decoration-thickness:2px}
+.relief[hidden]+ul h3 button{text-decoration:none;cursor:default}
+.missions .lieu{margin-top:.45rem;font-weight:600}
+.missions li p:not([class]){margin-top:.7rem;max-width:58ch}
+.missions .outils{margin-top:.6rem;font-size:.98rem}
 
 .deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:2.5rem 5rem}
 .services dt{font-weight:800;font-size:1.2rem}
@@ -110,7 +129,10 @@ dialog button{font:600 1rem Overpass,sans-serif;border:1px solid var(--trait);ba
  .temps{margin-right:1.25rem}
  .cartes li:nth-child(n){grid-column:1/-1;display:block}
  .cartes li:nth-child(1) h3{margin-top:1rem;font-size:1.3rem}
- .missions li{grid-template-columns:minmax(0,1fr)}
+ .terrain{display:block}
+ .relief{top:0;z-index:2;margin-inline:-1.25rem;background:var(--lit);padding-bottom:.6rem}
+ .cadre-carte{height:44vh;min-height:17rem}
+ .relief figcaption{margin-inline:1.25rem;font-size:.85rem;line-height:1.4;margin-top:.45rem}
  .deux,.cours .cadre{grid-template-columns:minmax(0,1fr)}
  .contact .cadre{grid-template-columns:minmax(0,1fr)}
  .contact .portrait{max-width:13rem}
