@@ -80,7 +80,7 @@
             topo:{type:'raster',tileSize:256,maxzoom:17,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],attribution:'Fond : Esri World Topographic Map et ses contributeurs. Limites : Natural Earth. Lieux : GeoNames.'}},
           layers:[{id:'fond',type:'background',paint:{'background-color':'#dfe6ea'}},
             {id:'terre',type:'fill',source:'pays',paint:{'fill-color':'#f3f2ea'}},
-            {id:'topo',type:'raster',source:'topo',paint:{'raster-opacity':.85,'raster-saturation':-.3}},
+            {id:'topo',type:'raster',source:'topo',paint:{'raster-opacity':1,'raster-saturation':-.15,'raster-contrast':.12}},
             {id:'voisins',type:'fill',source:'pays',filter:['!',['get','t']],paint:{'fill-color':'#eff2ec','fill-opacity':['interpolate',['linear'],['zoom'],6,.55,7.2,0]}},
             {id:'trait',type:'line',source:'pays',filter:['get','t'],paint:{'line-color':'#15283c','line-width':1.4,'line-opacity':['interpolate',['linear'],['zoom'],6,.8,7.4,.45]}},
             {id:'col',type:'fill-extrusion',source:'col',paint:{'fill-extrusion-color':['match',['get','e'],1,'#1d4f8a',2,'#2d6db4','#b9cfe6'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','t'],'fill-extrusion-opacity':1}}]}},cadrage(ENS)));
@@ -89,9 +89,15 @@
     carte.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
     carte.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
     carte.on('zoom',dessiner);
-    carte.on('load',function(){
+    // Le fond Esri dessine déjà les frontières : notre trait s'efface dès que ses tuiles arrivent.
+    carte.on('data',function topo(e){
+      if(e.sourceId!=='topo'||!e.tile||e.tile.state!=='loaded')return;
+      carte.off('data',topo);carte.setPaintProperty('trait','line-opacity',['interpolate',['linear'],['zoom'],5.2,.75,6.2,0]);
+    });
+    carte.once('load',function(){if(bas()){var a=fig.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}}});
+    // Dès que le style est lu, sans attendre le fond de carte : sur un réseau lent, les colonnes sont déjà là.
+    carte.once('style.load',function(){
       etiquettes();if(actif)aller(actif);
-      if(bas()){var a=fig.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}}
       // Les colonnes montent quand la carte est vraiment à l'écran.
       var v=new IntersectionObserver(function(x){if(x[0].isIntersecting){v.disconnect();lever()}},{threshold:.3});v.observe(fig);
     });
