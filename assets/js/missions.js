@@ -7,36 +7,63 @@
 
   // Lieux : ville principale du lieu de mission (WGS 84, GeoNames).
   var L={
-    ndj:{n:'N’Djamena',c:[15.044,12.107]},mongo:{n:'Mongo',c:[18.688,12.185]},
+    ndj:{n:'N’Djamena',c:[15.044,12.107]},guereda:{n:'Guéréda',c:[22.09,14.513]},guelendeng:{n:'Guélendeng',c:[15.55,10.918]},mongo:{n:'Mongo',c:[18.688,12.185]},
     bol:{n:'Bol',c:[14.715,13.459],lac:1},liwa:{n:'Liwa',c:[14.265,13.868],lac:1},baga:{n:'Baga Sola',c:[14.314,13.536],lac:1}};
   // Missions, de la plus ancienne à la plus récente. fin absente : mission en cours.
+  // l : lieux ; un lieu quitté ou rejoint en cours de mission porte ses propres dates.
   var M=[
-    {id:'terre',debut:'2025-09',fin:'2025-09',l:['bol'],vue:{center:[14.7,13.5],zoom:7.7,bearing:-14}},
-    {id:'migration',debut:'2025-10',fin:'2025-10',l:['bol','liwa','baga'],vue:{center:[14.45,13.66],zoom:7.7,bearing:-14}},
-    {id:'mongo',debut:'2025-10',l:['mongo'],vue:{center:[18.55,12.55],zoom:6.6,bearing:-8}},
-    {id:'zd',debut:'2026-01',fin:'2026-01',l:['ndj'],vue:{center:[15.2,12.3],zoom:7,bearing:-18}},
-    {id:'onu',debut:'2026-08',l:['ndj'],vue:{center:[15.2,12.3],zoom:7,bearing:-18}}];
+    {id:'terre',nom:'Accès à la terre',debut:'2025-09',fin:'2025-09',l:['bol'],vue:{center:[14.7,13.5],zoom:7.7,bearing:-14}},
+    {id:'migration',nom:'Migration forcée',debut:'2025-10',fin:'2025-10',l:['bol','liwa','baga'],vue:{center:[14.45,13.66],zoom:7.7,bearing:-14}},
+    {id:'mongo',nom:'Cours à Mongo',debut:'2025-10',l:['mongo'],vue:{center:[18.55,12.55],zoom:6.6,bearing:-8}},
+    {id:'zd',nom:'Recensement, zones',debut:'2026-01',fin:'2026-01',l:['ndj'],vue:{center:[15.2,12.3],zoom:7,bearing:-18}},
+    {id:'mayo',nom:'Recensement, terrain',debut:'2026-06',fin:'2026-07',l:['guelendeng'],vue:{center:[15.6,11.2],zoom:6.9,bearing:-10}},
+    {id:'onu',nom:'ONU-Habitat',debut:'2026-08',l:[{c:'guereda',debut:'2026-08',fin:'2026-12'},{c:'ndj',debut:'2027-01'}],vue:{center:[21.75,14.45],zoom:6.7,bearing:-6}}];
   var rang=function(s){return +s.slice(0,4)*12+ +s.slice(5,7)},auj=new Date(),maintenant=auj.getFullYear()*12+auj.getMonth()+1;
+  var compter=function(x){return Math.max(0,(x.fin?Math.min(rang(x.fin),maintenant):maintenant)-rang(x.debut)+1)};
   M.forEach(function(m){
-    m.mois=Math.max(1,(m.fin?rang(m.fin):maintenant)-rang(m.debut)+1);
+    m.mois=Math.max(1,compter(m));
+    m.l=m.l.map(function(x){return typeof x==='string'?{c:x,mois:m.mois}:{c:x.c,mois:compter(x)}});
     m.li=liste.querySelector('[data-m="'+m.id+'"]');
     m.li.querySelector('.duree').textContent=m.mois+' mois'+(m.fin?'':', en cours');
   });
-  var ENS={center:[16.6,13.05],zoom:5.75,bearing:-10},INCL=52;
+  var ENS={center:[18.3,12.9],zoom:5.2,bearing:-8},INCL=52;
+
+  // Graphique sous la carte : les mêmes missions, mois par mois. Une ligne par mission, dans l'ordre de la liste.
+  var frise=fig.querySelector('.frise'),premier=Math.min.apply(null,M.map(function(m){return rang(m.debut)})),total=maintenant-premier+1;
+  var MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  var place=function(n){return (100*n/total).toFixed(2)+'%'};
+  function elt(classe,texte,parent){var e=document.createElement('div');e.className=classe;if(texte)e.textContent=texte;if(parent)parent.appendChild(e);return e}
+  (function(){
+    var grille=elt('lignes','',frise);
+    M.slice().reverse().forEach(function(m){
+      var l=elt('ligne','',grille);m.rang=l;elt('nom',m.nom,l);
+      var p=elt('piste','',l),d=rang(m.debut)-premier,b=elt('barre'+(m.fin?'':' ouverte'),'',p);
+      b.style.left=place(d);b.style.width=place(m.mois);
+      var v=elt('val',m.mois+' mois',p);
+      if(m.mois/total>.25){v.classList.add('dedans');v.style.left=place(d)}else if((d+m.mois)/total>.8){v.style.right=place(total-d)}else v.style.left=place(d+m.mois);
+      l.addEventListener('click',function(){aller(m.id);montrer(m)});
+    });
+    var a=elt('axe','',frise),t=elt('piste','',a),etroit=fig.clientWidth<700,pas=total>30?12:etroit&&total>9?6:total>12?4:3;
+    for(var i=0;i<total-1.5;i+=pas){var g=premier+i-1,e=elt('',MOIS[g%12]+(i===0||g%12===0||Math.floor(g/12)!==Math.floor((g-pas)/12)?' '+Math.floor(g/12):''),t);e.style.left=place(i)}
+    frise.setAttribute('role','img');
+    frise.setAttribute('aria-label','Missions dans le temps. '+M.map(function(m){return m.nom+' : '+m.mois+' mois'+(m.fin?'':', en cours')}).join(' ; '));
+  })();
+  function montrer(m){m.li.scrollIntoView({behavior:calme?'auto':'smooth',block:petit.matches?'end':'center'})}
 
   var carte=null,actif=null,pousse=0,prevu=0,attente=0;
-  function bas(){return fig.querySelector('.cadre-carte').clientHeight<430}
+  function haute(){return fig.querySelector('.cadre-carte').clientHeight||400}
   function cadrage(v){
     var z=v.zoom;
-    if(fig.clientWidth<520)z-=v===ENS?.75:.35;
-    return {center:v.center,zoom:z,bearing:v.bearing,pitch:INCL,padding:{top:bas()?96:40,bottom:0,left:0,right:0}};
+    if(fig.clientWidth<520)z-=v===ENS?.85:.35;
+    return {center:v===ENS&&fig.clientWidth<520?[17.75,12.9]:v.center,zoom:z,bearing:v.bearing,pitch:INCL,padding:{top:haute()*.2,bottom:0,left:0,right:0}};
   }
   // Une colonne par lieu, un étage par mission. Rayon et hauteur suivent le zoom : même lecture de près et de loin.
   function colonnes(){
-    var z=carte.getZoom(),px=78271*Math.cos(13*Math.PI/180)/Math.pow(2,z),k=Math.pow(1.22,z-5.5),r=8*k*px/111320,h=(bas()?8:13)*k*px,vide=2.5*k*px,haut={},f=[];
-    M.forEach(function(m,i){m.l.forEach(function(cle){
-      var c=L[cle].c,b=haut[cle]||0,q=Math.min(1,Math.max(0,pousse*1.8-i*.18));q=1-Math.pow(1-q,3);
-      var t=b+m.mois*h*q,co=[];
+    var z=carte.getZoom(),px=78271*Math.cos(13*Math.PI/180)/Math.pow(2,z),k=Math.pow(1.22,z-5.5),r=8*k*px/111320,h=Math.min(13,haute()/40)*k*px,vide=2.5*k*px,haut={},f=[];
+    M.forEach(function(m,i){m.l.forEach(function(x){
+      if(!x.mois)return;
+      var cle=x.c,c=L[cle].c,b=haut[cle]||0,q=Math.min(1,Math.max(0,pousse*1.8-i*.18));q=1-Math.pow(1-q,3);
+      var t=b+x.mois*h*q,co=[];
       for(var a=0;a<=40;a++){var g=(a%40)/40*2*Math.PI;co.push([c[0]+r*Math.cos(g)/Math.cos(c[1]*Math.PI/180),c[1]+r*Math.sin(g)])}
       if(q>0)f.push({type:'Feature',properties:{m:m.id,b:b,t:t,e:actif?(actif===m.id?1:0):2},geometry:{type:'Polygon',coordinates:[co]}});
       haut[cle]=t+vide;
@@ -50,7 +77,8 @@
   }
   function aller(id){
     actif=id;
-    M.forEach(function(m){m.li.classList.toggle('vue',m.id===id);m.li.querySelector('button').setAttribute('aria-pressed',m.id===id)});
+    M.forEach(function(m){m.li.classList.toggle('vue',m.id===id);m.rang.classList.toggle('vue',m.id===id);m.li.querySelector('button').setAttribute('aria-pressed',m.id===id)});
+    frise.classList.toggle('choix',!!id);
     fig.querySelector('.tout').hidden=!id;
     if(!carte)return;
     var m=M.filter(function(x){return x.id===id})[0],v=cadrage(m?m.vue:ENS);
@@ -60,7 +88,7 @@
   function bientot(id){clearTimeout(attente);attente=setTimeout(function(){if(id!==actif)aller(id)},180)}
 
   function etiquettes(){
-    marque(L.ndj.n,L.ndj.c,'','top',[0,12]);marque(L.mongo.n,L.mongo.c,'','top',[0,12]);
+    marque(L.ndj.n,L.ndj.c,'','right',[-14,-6]);marque(L.guelendeng.n,L.guelendeng.c,'',fig.clientWidth<520?'top':'left',fig.clientWidth<520?[0,10]:[16,-6]);marque(L.mongo.n,L.mongo.c,'',fig.clientWidth<520?'top':'left',fig.clientWidth<520?[14,12]:[16,-6]);marque(L.guereda.n,L.guereda.c,'','top',[0,12]);
     marque(L.bol.n,L.bol.c,'pres','left',[17,-6]);marque(L.liwa.n,L.liwa.c,'pres','right',[-17,-6]);marque(L.baga.n,L.baga.c,'pres','right',[-17,-6]);
     marque('Province du Lac',[14.45,13.87],'loin','bottom',[0,-26]);
     function niveau(){fig.classList.toggle('zoome',carte.getZoom()>6.9)}
@@ -84,7 +112,7 @@
             {id:'voisins',type:'fill',source:'pays',filter:['!',['get','t']],paint:{'fill-color':'#eff2ec','fill-opacity':['interpolate',['linear'],['zoom'],6,.55,7.2,0]}},
             {id:'trait',type:'line',source:'pays',filter:['get','t'],paint:{'line-color':'#15283c','line-width':1.4,'line-opacity':['interpolate',['linear'],['zoom'],6,.8,7.4,.45]}},
             {id:'col',type:'fill-extrusion',source:'col',paint:{'fill-extrusion-color':['match',['get','e'],1,'#1d4f8a',2,'#2d6db4','#b9cfe6'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','t'],'fill-extrusion-opacity':1}}]}},cadrage(ENS)));
-    }catch(e){fig.hidden=true;return}
+    }catch(e){fig.classList.add('sans-carte');return}
     carte.on('error',function(){});
     carte.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
     carte.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
@@ -94,7 +122,7 @@
       if(e.sourceId!=='topo'||!e.tile||e.tile.state!=='loaded')return;
       carte.off('data',topo);carte.setPaintProperty('trait','line-opacity',['interpolate',['linear'],['zoom'],5.2,.75,6.2,0]);
     });
-    carte.once('load',function(){if(bas()){var a=fig.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}}});
+    carte.once('load',function(){if(petit.matches){var a=fig.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}}});
     // Dès que le style est lu, sans attendre le fond de carte : sur un réseau lent, les colonnes sont déjà là.
     carte.once('style.load',function(){
       etiquettes();if(actif)aller(actif);
@@ -103,20 +131,21 @@
     });
     carte.on('click','col',function(e){
       var id=e.features[0].properties.m;aller(id);
-      M.forEach(function(m){if(m.id===id)m.li.scrollIntoView({behavior:calme?'auto':'smooth',block:petit.matches?'end':'center'})});
+      M.forEach(function(m){if(m.id===id)montrer(m)});
     });
     carte.on('mousemove','col',function(){carte.getCanvas().style.cursor='pointer'});
     carte.on('mouseleave','col',function(){carte.getCanvas().style.cursor=''});
   }
   function charger(){
     var c=document.createElement('link');c.rel='stylesheet';c.href=ici+'maplibre-gl.css';document.head.appendChild(c);
-    var s=document.createElement('script');s.src=ici+'maplibre-gl.js';s.onload=creer;s.onerror=function(){fig.hidden=true};document.head.appendChild(s);
+    var s=document.createElement('script');s.src=ici+'maplibre-gl.js';s.onload=creer;s.onerror=function(){fig.classList.add('sans-carte')};document.head.appendChild(s);
   }
 
-  // Sans WebGL, la liste reste seule : elle dit tout.
-  try{var g=document.createElement('canvas');if(!(g.getContext('webgl2')||g.getContext('webgl')))return}catch(e){return}
-  fig.hidden=false;
-  var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){o.disconnect();charger()}},{rootMargin:'700px 0px'});o.observe(fig);
+  // Sans WebGL, le graphique et la liste restent : ils disent tout.
+  var relief=false;
+  try{var toile=document.createElement('canvas');relief=!!(toile.getContext('webgl2')||toile.getContext('webgl'))}catch(e){}
+  fig.hidden=false;if(!relief)fig.classList.add('sans-carte');
+  var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){o.disconnect();if(relief)charger()}},{rootMargin:'700px 0px'});o.observe(fig);
   // La mission lue au milieu de l'écran commande la carte.
   var vus=new Set(),suivi;
   function suivre(){
