@@ -105,24 +105,23 @@
           'CooperativeGesturesHandler.WindowsHelpText':'Ctrl + molette pour zoomer la carte','CooperativeGesturesHandler.MacHelpText':'⌘ + molette pour zoomer la carte','CooperativeGesturesHandler.MobileHelpText':'Deux doigts pour déplacer la carte'},
         style:{version:8,light:{anchor:'viewport',position:[1.4,210,35],intensity:.22},
           sources:{pays:{type:'geojson',data:PAYS},col:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
-            topo:{type:'raster',tileSize:256,maxzoom:17,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'],attribution:'Fond : Esri World Topographic Map et ses contributeurs. Limites : Natural Earth. Lieux : GeoNames.'}},
+            osm:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'<a href="https://www.openstreetmap.org/copyright">© les contributeurs d’OpenStreetMap</a>. Lieux : GeoNames.'}},
           layers:[{id:'fond',type:'background',paint:{'background-color':'#dfe6ea'}},
             {id:'terre',type:'fill',source:'pays',paint:{'fill-color':'#f3f2ea'}},
-            {id:'topo',type:'raster',source:'topo',paint:{'raster-opacity':1,'raster-saturation':-.15,'raster-contrast':.12}},
+            {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.25}},
             {id:'voisins',type:'fill',source:'pays',filter:['!',['get','t']],paint:{'fill-color':'#eff2ec','fill-opacity':['interpolate',['linear'],['zoom'],6,.55,7.2,0]}},
             {id:'trait',type:'line',source:'pays',filter:['get','t'],paint:{'line-color':'#15283c','line-width':1.4,'line-opacity':['interpolate',['linear'],['zoom'],6,.8,7.4,.45]}},
             {id:'col',type:'fill-extrusion',source:'col',paint:{'fill-extrusion-color':['match',['get','e'],1,'#1d4f8a',2,'#2d6db4','#b9cfe6'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','t'],'fill-extrusion-opacity':1}}]}},cadrage(ENS)));
     }catch(e){fig.classList.add('sans-carte');return}
     carte.on('error',function(){});
     carte.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
-    carte.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+    carte.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
     carte.on('zoom',dessiner);
-    // Le fond Esri dessine déjà les frontières : notre trait s'efface dès que ses tuiles arrivent.
-    carte.on('data',function topo(e){
-      if(e.sourceId!=='topo'||!e.tile||e.tile.state!=='loaded')return;
-      carte.off('data',topo);carte.setPaintProperty('trait','line-opacity',['interpolate',['linear'],['zoom'],5.2,.75,6.2,0]);
+    // OpenStreetMap dessine déjà les frontières : notre tracé d'attente s'efface dès que ses tuiles arrivent.
+    carte.on('data',function venu(e){
+      if(e.sourceId!=='osm'||!e.tile||e.tile.state!=='loaded')return;
+      carte.off('data',venu);['trait','voisins'].forEach(function(c){carte.setLayoutProperty(c,'visibility','none')});
     });
-    carte.once('load',function(){if(petit.matches){var a=fig.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}}});
     // Dès que le style est lu, sans attendre le fond de carte : sur un réseau lent, les colonnes sont déjà là.
     carte.once('style.load',function(){
       etiquettes();if(actif)aller(actif);

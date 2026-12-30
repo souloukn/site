@@ -156,7 +156,7 @@ dialog button{font:600 1rem Overpass,sans-serif;border:1px solid var(--trait);ba
  .frise .piste{height:1.05rem}
  .frise .barre{top:.14rem;bottom:.14rem}
  .frise .val{top:.06rem;font-size:.78rem}
- .relief .tout{top:auto;bottom:.6rem;left:.6rem;font-size:.9rem;padding:.5rem .7rem .4rem}
+ .relief .tout{top:auto;bottom:1.7rem;left:.6rem;font-size:.9rem;padding:.5rem .7rem .4rem}
  .frise .axe .piste{height:1rem}.frise .axe .piste div{top:.14rem;font-size:.75rem}
  .relief figcaption{display:none}
  .deux,.cours .cadre{grid-template-columns:minmax(0,1fr)}
